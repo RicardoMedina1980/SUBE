@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CONSULTA DE SALDO SUBE</title>
+<style>
+
+body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: url('logo.png') no-repeat center center fixed;
+    background-size: cover;
+    color: white;
+}
+
+body::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(11, 31, 58, 0.85);
+    z-index: 1;
+}
+
+.panel {
+    position: relative;
+    z-index: 2;
+    background: #121212;
+    padding: 30px 25px;
+    border-radius: 18px;
+    width: 360px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+}
+
+h2 {
+    font-size: 17px;
+    margin-top: 0;
+    margin-bottom: 25px;
+    letter-spacing: 1px;
+    color: #00d2ff;
+    text-transform: uppercase;
+}
+
+.tarjeta-sube {
+    width: 240px;
+    height: 150px;
+    margin: 0 auto 20px auto;
+    border-radius: 12px;
+    background: url('logo.png') no-repeat center center;
+    background-size: cover;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: #1976d2;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 10px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+button:hover {
+    background: #1565c0;
+}
+
+.password-container,
+.dni-container {
+    margin-top: 25px;
+    text-align: left;
+}
+
+.password-container label,
+.dni-container label {
+    font-size: 13px;
+    color: #bbb;
+    display: block;
+    margin-bottom: 6px;
+}
+
+.slider-wrapper {
+    position: relative;
+    width: 100%;
+    height: 45px;
+    background: #1e1e1e;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    touch-action: none; /* evita que el navegador robe el gesto en móvil */
+}
+
+.input-clave,
+.input-dni {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    border: none;
+    padding: 0 15px;
+    color: #fff;
+    font-size: 18px;
+    letter-spacing: 2px;
+    box-sizing: border-box;
+    outline: none;
+    position: relative;
+    z-index: 1;
+}
+
+.tapador {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #2c3e50;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.2s ease-out;
+    box-shadow: -5px 0 15px rgba(0,0,0,0.5);
+    z-index: 5;              /* por encima del input */
+    touch-action: none;      /* habilita arrastre táctil controlado */
+    will-change: transform;
+}
+
+.tapador:active {
+    cursor: grabbing;
+}
+
+.btn-copiar {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #2e7d32;
+    color: white;
+    font-size: 13px;
+    font-weight: bold;
+    margin-top: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-copiar:hover {
+    background: #1b5e20;
+}
+
+.btn-copiar:active {
+    background: #145214;
+}
+
+.btn-actualizar {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: #e65100;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    margin-top: 20px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-actualizar:hover {
+    background: #bf360c;
+}
+
+.btn-editar {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #455a64;
+    color: white;
+    font-size: 13px;
+    font-weight: bold;
+    margin-top: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-editar:hover {
+    background: #37474f;
+}
+
+.mensaje-copiado {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #2e7d32;
+    color: white;
+    padding: 10px 25px;
+    border-radius: 25px;
+    font-size: 14px;
+    font-weight: bold;
+    z-index: 999;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+}
+
+.mensaje-copiado.visible {
+    opacity: 1;
+}
+
+.mensaje-copiado.error {
+    background: #c62828;
+}
+
+.oculto {
+    display: none;
+}
+
+.ayuda {
+    font-size: 11px;
+    color: #888;
+    margin-top: 4px;
+    display: block;
+}
+
+</style>
+
+<script>
+
+let tapadorElem, wrapperElem;
+let tapadorDNIElem, wrapperDNIElem;
+
+function iniciar(){
+    tapadorElem = document.getElementById("tapador");
+    wrapperElem = document.getElementById("sliderWrapper");
+
+    tapadorDNIElem = document.getElementById("tapadorDNI");
+    wrapperDNIElem = document.getElementById("sliderWrapperDNI");
+
+    engancharDrag(tapadorDNIElem, wrapperDNIElem, "DNI");
+    engancharDrag(tapadorElem, wrapperElem, "CLAVE");
+
+    cargarDatos();
+    actualizarVista();
+
+    // Recalcular medidas cuando termine de pintar
+    requestAnimationFrame(function(){
+        recalcularMedidas();
+    });
+}
+
+/* ====== LIMPIEZA DE DATOS ====== */
+function limpiarDNI(valor) {
+    return valor.replace(/[^0-9]/g, '').slice(0, 8);
+}
+
+function limpiarClave(valor) {
+    return valor.replace(/[^0-9]/g, '');
+}
+
+function cargarDatos() {
+    let dni = localStorage.getItem("dni_sube");
+    let clave = localStorage.getItem("clave_sube");
+    if(dni) document.getElementById("txtDNI").value = dni;
+    if(clave) document.getElementById("txtClave").value = clave;
+}
+
+function guardarDNIAutomatico(valor) {
+    let limpio = limpiarDNI(valor);
+    document.getElementById("txtDNIEdicion").value = limpio;
+    localStorage.setItem("dni_sube", limpio);
+}
+
+function guardarClaveAutomatico(valor) {
+    let limpio = limpiarClave(valor);
+    document.getElementById("txtClaveEdicion").value = limpio;
+    localStorage.setItem("clave_sube", limpio);
+}
+
+function actualizarVista() {
+    let dni = localStorage.getItem("dni_sube");
+    let clave = localStorage.getItem("clave_sube");
+    let tieneDatos = (dni && dni.trim() !== "") || (clave && clave.trim() !== "");
+
+    document.getElementById("vistaGuardada").classList.toggle("oculto", !tieneDatos);
+    document.getElementById("vistaEdicion").classList.toggle("oculto", tieneDatos);
+
+    if (tieneDatos) {
+        document.getElementById("txtDNI").value = dni || "";
+        document.getElementById("txtClave").value = clave || "";
+        // Las medidas deben recalcularse cuando la vista queda visible
+        requestAnimationFrame(function(){
+            recalcularMedidas();
+            resetearTapadores();
+        });
+    }
+}
+
+function recalcularMedidas() {
+    if (wrapperElem) wrapperElem._maxSlide = wrapperElem.offsetWidth;
+    if (wrapperDNIElem) wrapperDNIElem._maxSlide = wrapperDNIElem.offsetWidth;
+}
+
+function resetearTapadores() {
+    if (tapadorElem) {
+        tapadorElem.style.transition = 'transform 0.2s ease-out';
+        tapadorElem.style.transform = 'translateX(0px)';
+    }
+    if (tapadorDNIElem) {
+        tapadorDNIElem.style.transition = 'transform 0.2s ease-out';
+        tapadorDNIElem.style.transform = 'translateX(0px)';
+    }
+}
+
+function irSUBE(){
+    window.open("https://tarjetasube.sube.gob.ar/SubeWeb/Webforms/Account/Views/login.aspx");
+}
+
+function copiarAlPortapapeles(texto, tipo) {
+    if (!texto || texto.trim() === "") {
+        mostrarMensaje("⚠️ No hay " + tipo + " para copiar", true);
+        return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto).then(function() {
+            mostrarMensaje("✅ " + tipo + " copiado");
+        }).catch(function() {
+            copiarFallback(texto, tipo);
+        });
+    } else {
+        copiarFallback(texto, tipo);
+    }
+}
+
+function copiarFallback(texto, tipo) {
+    let textarea = document.createElement("textarea");
+    textarea.value = texto;
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+        document.execCommand("copy");
+        mostrarMensaje("✅ " + tipo + " copiado");
+    } catch (e) {
+        mostrarMensaje("❌ Error al copiar", true);
+    }
+    document.body.removeChild(textarea);
+}
+
+function copiarClave() {
+    copiarAlPortapapeles(document.getElementById("txtClave").value, "Contraseña");
+}
+
+function copiarDNI() {
+    copiarAlPortapapeles(document.getElementById("txtDNI").value, "DNI");
+}
+
+function mostrarMensaje(texto, esError) {
+    let msg = document.getElementById("mensajeCopiado");
+    if (!msg) {
+        msg = document.createElement("div");
+        msg.id = "mensajeCopiado";
+        msg.className = "mensaje-copiado";
+        document.body.appendChild(msg);
+    }
+    msg.textContent = texto;
+    msg.classList.toggle("error", !!esError);
+    msg.classList.add("visible");
+    clearTimeout(msg._timer);
+    msg._timer = setTimeout(function() {
+        msg.classList.remove("visible");
+    }, 2200);
+}
+
+function actualizarInformacion() {
+    cargarDatos();
+    recalcularMedidas();
+    resetearTapadores();
+    mostrarMensaje("🔄 Información actualizada");
+}
+
+function editarDatos() {
+    let dni = localStorage.getItem("dni_sube") || "";
+    let clave = localStorage.getItem("clave_sube") || "";
+    document.getElementById("txtDNIEdicion").value = dni;
+    document.getElementById("txtClaveEdicion").value = clave;
+    document.getElementById("vistaGuardada").classList.add("oculto");
+    document.getElementById("vistaEdicion").classList.remove("oculto");
+    document.getElementById("txtDNIEdicion").focus();
+}
+
+function guardarNuevosDatos() {
+    let dni = limpiarDNI(document.getElementById("txtDNIEdicion").value);
+    let clave = limpiarClave(document.getElementById("txtClaveEdicion").value);
+    if (dni === "" || clave === "") {
+        mostrarMensaje("⚠️ Completá DNI y contraseña (solo números)", true);
+        return;
+    }
+    localStorage.setItem("dni_sube", dni);
+    localStorage.setItem("clave_sube", clave);
+    actualizarVista();
+    mostrarMensaje("✅ Datos guardados");
+}
+
+/* ====== DRAG GENÉRICO ====== */
+function engancharDrag(tapador, wrapper, etiqueta) {
+    if (!tapador || !wrapper) return;
+
+    tapador._drag = {
+        dragging: false,
+        startX: 0,
+        currentX: 0,
+        maxSlide: 0,
+        timer: null,
+        etiqueta: etiqueta,
+        wrapper: wrapper
+    };
+
+    function start(e) {
+        e.preventDefault();
+        let d = tapador._drag;
+        d.dragging = true;
+        if (d.timer) { clearTimeout(d.timer); d.timer = null; }
+
+        // Recalcular medidas al iniciar el arrastre por si cambió el layout
+        d.maxSlide = wrapper.offsetWidth || d.maxSlide;
+
+        tapador.style.transition = 'none';
+
+        let clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        d.startX = clientX;
+
+        let tm = window.getComputedStyle(tapador).transform;
+        d.currentX = (tm && tm !== 'none') ? parseInt(tm.split(',')[4]) : 0;
+
+        // Pointer capture si está disponible (mouse + touch unificados)
+        if (tapador.setPointerCapture && e.pointerId !== undefined) {
+            try { tapador.setPointerCapture(e.pointerId); } catch(err){}
+        }
+    }
+
+    function move(e) {
+        let d = tapador._drag;
+        if (!d.dragging) return;
+
+        let clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        let newX = d.currentX + (clientX - d.startX);
+
+        if (newX > d.maxSlide) newX = d.maxSlide;
+        if (newX < -d.maxSlide) newX = -d.maxSlide;
+
+        if (e.cancelable) e.preventDefault();
+        tapador.style.transform = `translateX(${newX}px)`;
+    }
+
+    function end() {
+        let d = tapador._drag;
+        if (!d.dragging) return;
+        d.dragging = false;
+
+        tapador.style.transition = 'transform 0.2s ease-out';
+
+        let tm = window.getComputedStyle(tapador).transform;
+        let valX = (tm && tm !== 'none') ? parseInt(tm.split(',')[4]) : 0;
+        let finalX = Math.abs(valX);
+
+        if (finalX > d.maxSlide * 0.35) {
+            let sign = valX < 0 ? -1 : 1;
+            tapador.style.transform = `translateX(${d.maxSlide * sign}px)`;
+
+            d.timer = setTimeout(function(){
+                tapador.style.transform = `translateX(0px)`;
+            }, 4000);
+        } else {
+            tapador.style.transform = `translateX(0px)`;
+        }
+    }
+
+    // Pointer Events (cubre mouse + touch + pen en navegadores modernos)
+    if (window.PointerEvent) {
+        tapador.addEventListener('pointerdown', start);
+        tapador.addEventListener('pointermove', move);
+        tapador.addEventListener('pointerup', end);
+        tapador.addEventListener('pointercancel', end);
+    } else {
+        // Fallback clásico
+        tapador.addEventListener('mousedown', start);
+        window.addEventListener('mousemove', move);
+        window.addEventListener('mouseup', end);
+
+        tapador.addEventListener('touchstart', start, { passive: false });
+        window.addEventListener('touchmove', move, { passive: false });
+        window.addEventListener('touchend', end);
+    }
+}
+
+</script>
+
+</head>
+
+<body onload="iniciar()">
+
+<div class="panel">
+
+    <h2>CONSULTA DE SALDO SUBE</h2>
+
+    <div class="tarjeta-sube"></div>
+
+    <button onclick="irSUBE()">Abrir web SUBE</button>
+
+    <!-- VISTA CON DATOS GUARDADOS -->
+    <div id="vistaGuardada" class="oculto">
+
+        <div class="dni-container">
+            <label for="txtDNI">DNI registrado:</label>
+            <div class="slider-wrapper" id="sliderWrapperDNI">
+                <input type="text" id="txtDNI" class="input-dni" placeholder="DNI" inputmode="numeric" maxlength="8" readonly>
+                <div class="tapador" id="tapadorDNI">◀ Deslizá para ver DNI ▶</div>
+            </div>
+            <button class="btn-copiar" onclick="copiarDNI()">📋 Copiar DNI</button>
+        </div>
+
+        <div class="password-container">
+            <label for="txtClave">Contraseña registrada:</label>
+            <div class="slider-wrapper" id="sliderWrapper">
+                <input type="text" id="txtClave" class="input-clave" placeholder="Clave" readonly>
+                <div class="tapador" id="tapador">◀ Deslizá para ver clave ▶</div>
+            </div>
+            <button class="btn-copiar" onclick="copiarClave()">📋 Copiar contraseña</button>
+        </div>
+
+        <button class="btn-editar" onclick="editarDatos()">✏️ Editar datos</button>
+        <button class="btn-actualizar" onclick="actualizarInformacion()">🔄 Actualizar información</button>
+
+    </div>
+
+    <!-- VISTA DE EDICIÓN / PRIMER INGRESO -->
+    <div id="vistaEdicion">
+
+        <div class="dni-container">
+            <label for="txtDNIEdicion">DNI:</label>
+            <input type="text" id="txtDNIEdicion" class="input-dni" placeholder="Ingresá tu DNI" inputmode="numeric" maxlength="8" oninput="guardarDNIAutomatico(this.value)">
+            <span class="ayuda">Solo números, sin puntos ni espacios.</span>
+        </div>
+
+        <div class="password-container">
+            <label for="txtClaveEdicion">Contraseña:</label>
+            <input type="text" id="txtClaveEdicion" class="input-clave" placeholder="Ingresá tu clave" inputmode="numeric" oninput="guardarClaveAutomatico(this.value)">
+            <span class="ayuda">Solo números, sin puntos ni espacios.</span>
+        </div>
+
+        <button onclick="guardarNuevosDatos()">💾 Guardar datos</button>
+
+    </div>
+
+</div>
+
+</body>
+</html>
